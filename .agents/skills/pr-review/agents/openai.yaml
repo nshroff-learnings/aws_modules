@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Review"
+  short_description: "Review current changes for PR readiness"
+  default_prompt: "Use the $pr-review skill to review the current changes and propose PR comments."
