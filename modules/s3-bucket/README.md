@@ -6,6 +6,7 @@ This module teaches the core AWS object storage service: Amazon S3. An S3 bucket
 
 - One S3 bucket.
 - S3 Block Public Access settings, enabled by default.
+- Bucket policy enforcement for TLS-only requests.
 - Object ownership controls, with ACLs disabled by default.
 - Bucket versioning, enabled by default.
 - Server-side encryption, using SSE-S3 by default or KMS when `kms_key_arn` is provided.
@@ -32,7 +33,7 @@ Important optional inputs:
 - `kms_key_arn`: optional KMS key ARN. When omitted, the bucket uses SSE-S3.
 - `object_ownership`: defaults to `BucketOwnerEnforced`, which disables ACLs.
 - Public access block flags: all default to `true`.
-- `bucket_policy_json`: optional bucket policy JSON.
+- `bucket_policy_json`: optional bucket policy JSON. The module merges this with its TLS-only deny statement.
 - `create_vpc_endpoint`: creates an S3 Gateway VPC Endpoint when VPC inputs are provided.
 - `vpc_id`: VPC ID for the S3 Gateway VPC Endpoint.
 - `vpc_endpoint_route_table_ids`: route table IDs, usually private route tables, that should use the endpoint.
@@ -125,6 +126,7 @@ S3 bucket security has several layers:
 
 - Public access block prevents accidental public ACLs and policies.
 - Bucket policies control access at the bucket boundary.
+- The generated bucket policy denies non-TLS requests with `aws:SecureTransport = false`.
 - IAM policies control what identities can do.
 - Object ownership controls decide whether ACLs matter.
 - Encryption protects objects at rest.

@@ -27,7 +27,7 @@ Use this skill to review the current working tree as if preparing pull request c
 4. Ask before making changes.
    - Do not edit files during the review pass.
    - Ask the user which fix IDs to apply.
-   - Only after explicit approval, delegate approved fixes to an implementation agent or apply the same limited scope directly if delegation is unavailable.
+   - Only after explicit approval, delegate approved fixes to `approved-change-implementer` or apply the same limited scope directly if delegation is unavailable.
 
 ## Severity
 

@@ -30,7 +30,7 @@ Use this skill to review the current working tree as if preparing pull request c
 4. Ask before making changes.
    - Do not edit files during the review pass.
    - End with an approval question listing fix IDs.
-   - Only after explicit approval, spawn `pr_change_implementer` with the approved fix IDs and exact scope.
+   - Only after explicit approval, spawn `approved_change_implementer` with the approved fix IDs and exact scope.
 
 ## Review Lens
 
@@ -72,7 +72,7 @@ Findings:
    Suggestion: Move the merge expression into `local.tags`.
 
 Approval needed:
-Approve applying any of these fixes? Reply with fix IDs, for example `apply 1 and 2`, and I will spawn `pr_change_implementer` with only those approved changes.
+Approve applying any of these fixes? Reply with fix IDs, for example `apply 1 and 2`, and I will spawn `approved_change_implementer` with only those approved changes.
 ```
 
 If no findings are found, say so clearly and list remaining validation commands that were not run.
@@ -81,10 +81,10 @@ If no findings are found, say so clearly and list remaining validation commands 
 
 After approval:
 
-1. Spawn `pr_change_implementer` if subagents are available.
+1. Spawn `approved_change_implementer` if subagents are available.
 2. Pass only the approved findings, target files, and expected validation commands.
 3. Require the implementer to keep changes narrow and preserve user changes.
 4. Require the implementer to report files changed and validation results.
-5. If subagents are unavailable, read `.codex/agents/pr-change-implementer.toml` and apply the same instructions directly.
+5. If subagents are unavailable, read `.codex/agents/approved-change-implementer.toml` and apply the same instructions directly.
 
 Never apply unapproved fixes.

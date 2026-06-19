@@ -1,40 +1,40 @@
 ---
 name: terraform-security-review
-description: Use when reviewing AWS Terraform for public access, IAM privilege, encryption, secrets, networking exposure, and state safety.
+description: Review AWS Terraform for security findings and recommended fixes. Use when checking public access, IAM privilege, encryption, secrets, networking exposure, state safety, or security posture; produce line-referenced findings and ask for user approval before delegating approved fixes to approved-change-implementer.
 ---
 
 # Terraform Security Review Skill
 
-Review Terraform with this checklist.
+Use this skill to review AWS Terraform for security posture. Review first; do not edit during the review pass.
 
-## Public Access
+## Workflow
 
-- S3 buckets must block public access unless the module is explicitly for public static website hosting.
-- Security groups should not allow `0.0.0.0/0` or `::/0` to sensitive ports such as 22, 3389, databases, caches, or internal APIs.
-- Load balancers, API Gateway, CloudFront, and public subnets must be intentional and documented.
+1. Inspect the target Terraform files, README files, examples, diffs, and untracked files when relevant.
+2. Produce findings ordered by severity with file path, line number, AWS impact, and concrete remediation.
+3. Ask for approval before edits.
+4. After approval, delegate approved fixes to `approved-change-implementer`, or apply the same limited scope directly if delegation is unavailable.
 
-## IAM
+## Checklist
 
-- Prefer least-privilege actions and resource ARNs.
-- Avoid `Action = "*"` and `Resource = "*"` unless the learning limitation is documented.
-- Use trust policies that restrict principals and conditions when possible.
-- Do not hardcode personal account IDs. Use variables or data sources.
+- Public access: S3 public access blocks, sensitive security group ingress, intentional public load balancers/API Gateway/CloudFront/public subnets.
+- IAM: least privilege, no unnecessary wildcards, restricted trust policies, no hardcoded personal account IDs.
+- Encryption and secrets: encryption at rest, no secret defaults, sensitive inputs/outputs, Secrets Manager or SSM Parameter Store for secret material.
+- Networking: private subnet placement, explicit egress, NAT gateway and public IPv4 cost implications, VPC endpoints where appropriate.
+- State safety: no state or plans committed, warning for resource replacement, lifecycle protections only when justified.
 
-## Encryption and Secrets
+## Output Format
 
-- Enable encryption at rest for services that support it.
-- Do not put secrets in Terraform variables with defaults, local values, output values, or examples.
-- Mark secret inputs and outputs as sensitive.
-- Prefer AWS Secrets Manager or SSM Parameter Store for secret material.
+```markdown
+**Terraform Security Review**
 
-## Networking
+Findings:
 
-- Explain public and private subnet placement.
-- Prefer private subnets for compute and databases.
-- Keep egress, NAT gateways, VPC endpoints, and route tables explicit.
+1. [High][IAM] `modules/example/main.tf:42` Policy grants wildcard access.
+   Impact: This allows the role to perform actions beyond the module's purpose.
+   Recommendation: Restrict actions to `<service>:<actions>` and scope resources to the created ARN.
 
-## State Safety
+Approval needed:
+Approve applying any of these security fixes? Reply with fix IDs, for example `apply 1`.
+```
 
-- Do not commit local state, plan files, provider plugin directories, or lock-sensitive generated output.
-- Warn before any change that may force replacement of persistent resources.
-- Use lifecycle protections only when they match the learning goal and are documented.
+If no findings are found, say so clearly and list validation commands that were not run.

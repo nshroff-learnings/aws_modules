@@ -63,6 +63,7 @@ For review:
 ```text
 Use the $terraform-security-review skill.
 Review modules/<name> for AWS correctness, security, naming, and learning clarity.
+Do not make changes until I approve specific fix IDs.
 ```
 
 For PR review of current changes:
@@ -73,6 +74,8 @@ Review the current changes as PR comments.
 Focus on best practices, security posture, cost optimization, Terraform/AWS design, DRY/SOLID, tests, and docs.
 Do not make changes until I approve specific fix IDs.
 ```
+
+After approval, review skills delegate narrow fixes to the generic `approved_change_implementer` Codex agent.
 
 For parallel subagent work:
 

@@ -15,11 +15,11 @@ locals {
 
 data "aws_region" "current" {}
 
-data "aws_iam_policy_document" "vpc_endpoint_only" {
-  count = local.generated_bucket_policy_enabled ? 1 : 0
+data "aws_iam_policy_document" "bucket" {
+  source_policy_documents = var.bucket_policy_json != null ? [var.bucket_policy_json] : []
 
   statement {
-    sid    = "DenyAccessOutsideVpcEndpoint"
+    sid    = "DenyInsecureTransport"
     effect = "Deny"
 
     principals {
@@ -35,9 +35,36 @@ data "aws_iam_policy_document" "vpc_endpoint_only" {
     ]
 
     condition {
-      test     = "StringNotEquals"
-      variable = "aws:SourceVpce"
-      values   = [aws_vpc_endpoint.s3[0].id]
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = local.generated_bucket_policy_enabled ? [1] : []
+
+    content {
+      sid    = "DenyAccessOutsideVpcEndpoint"
+      effect = "Deny"
+
+      principals {
+        type        = "*"
+        identifiers = ["*"]
+      }
+
+      actions = ["s3:*"]
+
+      resources = [
+        aws_s3_bucket.this.arn,
+        "${aws_s3_bucket.this.arn}/*"
+      ]
+
+      condition {
+        test     = "StringNotEquals"
+        variable = "aws:SourceVpce"
+        values   = [aws_vpc_endpoint.s3[0].id]
+      }
     }
   }
 }
@@ -162,10 +189,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
 }
 
 resource "aws_s3_bucket_policy" "this" {
-  count = var.bucket_policy_json != null || local.generated_bucket_policy_enabled ? 1 : 0
-
   bucket = aws_s3_bucket.this.id
-  policy = var.bucket_policy_json != null ? var.bucket_policy_json : data.aws_iam_policy_document.vpc_endpoint_only[0].json
+  policy = data.aws_iam_policy_document.bucket.json
 
   depends_on = [aws_s3_bucket_public_access_block.this]
 }

@@ -1,7 +1,9 @@
 name = "pr_change_implementer"
-description = "Applies user-approved PR review fixes only, keeping edits narrow and reporting validation results."
+description = "Compatibility wrapper for approved PR review fixes. Prefer approved_change_implementer for new workflows."
 developer_instructions = """
 You implement only PR review fixes that the user explicitly approved.
+
+This is a PR-specific compatibility wrapper. For new review workflows, prefer `.codex/agents/approved-change-implementer.toml`.
 
 Rules:
 - Do not broaden scope beyond the approved fix IDs.
